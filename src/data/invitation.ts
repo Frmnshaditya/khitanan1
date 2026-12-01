@@ -1,3 +1,5 @@
+import reffMusicUrl from '../assets/audio/mohamed_nabina_reff.mp3';
+
 export interface EventScheduleItem {
   id: string;
   title: string;
@@ -131,8 +133,6 @@ export const invitationData: InvitationConfig = {
   },
   music: {
     title: 'Mohamed Nabina — Hamada Helal',
-    mp3Url: '/assets/aistudio/Hamada_Helal_-_Mohamed_Nabina__mp3.pm__dfe8bfad.mp3',
-    reffStart: 36.0,
-    reffEnd: 61.4,
+    mp3Url: reffMusicUrl,
   },
 };

@@ -112,9 +112,9 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
   function MusicPlayer({ isOpen, isPlaying, onTogglePlay }, ref) {
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const ambientRef = useRef<ReturnType<typeof createAmbientSoundtrack>>(null);
-    const awaitingInitialSeekRef = useRef(false);
-    const [volume, setVolume] = useState(0.6);
-    const volumeRef = useRef(0.6);
+    const useAmbientFallbackRef = useRef(false);
+    const [volume, setVolume] = useState(0.75);
+    const volumeRef = useRef(0.75);
     const [showVolume, setShowVolume] = useState(false);
     const [isTabHidden, setIsTabHidden] = useState(() =>
       typeof document !== 'undefined'
@@ -136,7 +136,7 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
 
     const clampToReffBounds = useCallback(
       (audio: HTMLAudioElement) => {
-        if (audio.readyState < 1) return;
+        if (!hasReffBounds || audio.readyState < 1) return;
         if (audio.currentTime < reffStart - 0.05) {
           audio.currentTime = reffStart;
         } else if (
@@ -146,14 +146,13 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
           audio.currentTime = reffStart;
         }
       },
-      [reffStart, reffEnd]
+      [hasReffBounds, reffStart, reffEnd]
     );
 
-    const applyBoundaryEnvelope = useCallback(
+    const applyVolume = useCallback(
       (audio: HTMLAudioElement) => {
         const baseVolume = volumeRef.current;
-        // Safari/iOS ignores audio.volume changes, so also sync audio.muted for mute button support
-        audio.muted = awaitingInitialSeekRef.current || baseVolume <= 0.001;
+        audio.muted = baseVolume <= 0.001;
 
         if (!hasReffBounds || reffEnd === undefined) {
           audio.volume = baseVolume;
@@ -183,107 +182,62 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
       shouldActivelyPlayRef.current = shouldActivelyPlay;
     }, [shouldActivelyPlay]);
 
-    // Imperative synchronous entry point called directly inside the "Buka Undangan"
-    // click/tap event so iOS Safari and Chrome never block playback as non-gesture.
+    const startAmbientFallback = useCallback(() => {
+      useAmbientFallbackRef.current = true;
+      if (!ambientRef.current) {
+        ambientRef.current = createAmbientSoundtrack();
+      }
+      ambientRef.current?.setVolume(volumeRef.current);
+      ambientRef.current?.start();
+    }, []);
+
+    const attemptPlayAudio = useCallback(() => {
+      const audio = audioRef.current;
+      if (!hasMp3 || !audio || useAmbientFallbackRef.current) {
+        startAmbientFallback();
+        return;
+      }
+
+      if (hasReffBounds && audio.readyState >= 1) {
+        clampToReffBounds(audio);
+      }
+      applyVolume(audio);
+
+      if (!audio.paused) return;
+
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch((err: unknown) => {
+          const name = (err as { name?: string } | null)?.name;
+          if (name === 'AbortError') return;
+          if (name === 'NotAllowedError') {
+            const resumeOnGesture = () => {
+              if (shouldActivelyPlayRef.current) {
+                audio.play().catch(() => {});
+              }
+            };
+            window.addEventListener('pointerdown', resumeOnGesture, { once: true });
+            window.addEventListener('keydown', resumeOnGesture, { once: true });
+            return;
+          }
+          if (name === 'NotSupportedError' || audio.error) {
+            startAmbientFallback();
+          }
+        });
+      }
+    }, [hasMp3, hasReffBounds, clampToReffBounds, applyVolume, startAmbientFallback]);
+
+    // Synchronous user-gesture trigger called directly inside "Buka Undangan" tap handler
     useImperativeHandle(
       ref,
       () => ({
         startFromGesture() {
-          if (hasMp3 && audioRef.current) {
-            const audio = audioRef.current;
-            if (audio.readyState >= 1) {
-              awaitingInitialSeekRef.current = false;
-              clampToReffBounds(audio);
-              applyBoundaryEnvelope(audio);
-            } else {
-              // Unlock WebKit audio inside the user gesture silently until metadata loads at reffStart
-              awaitingInitialSeekRef.current = reffStart > 0;
-              audio.muted = reffStart > 0 || volumeRef.current <= 0.001;
-            }
-            audio.play().catch(() => {
-              awaitingInitialSeekRef.current = false;
-              if (!ambientRef.current) {
-                ambientRef.current = createAmbientSoundtrack();
-              }
-              ambientRef.current?.setVolume(volumeRef.current);
-              ambientRef.current?.start();
-            });
-          } else {
-            if (!ambientRef.current) {
-              ambientRef.current = createAmbientSoundtrack();
-            }
-            ambientRef.current?.setVolume(volumeRef.current);
-            ambientRef.current?.start();
-          }
+          useAmbientFallbackRef.current = false;
+          attemptPlayAudio();
         },
       }),
-      [hasMp3, reffStart, clampToReffBounds, applyBoundaryEnvelope]
+      [attemptPlayAudio]
     );
-
-    // Initialize & preload audio element once with full Safari/iOS & Chrome compatibility
-    useEffect(() => {
-      if (!hasMp3) return;
-
-      const audio = new Audio(mp3Url);
-      audio.preload = 'auto';
-      audio.loop = !hasReffBounds;
-      audio.setAttribute('playsinline', 'true');
-      audio.setAttribute('webkit-playsinline', 'true');
-      audio.volume = volumeRef.current;
-      audio.muted = volumeRef.current <= 0.001;
-      audioRef.current = audio;
-
-      const handleLoadedMetadata = () => {
-        if (reffStart > 0 && audio.duration > reffStart) {
-          audio.currentTime = reffStart;
-        }
-        awaitingInitialSeekRef.current = false;
-        applyBoundaryEnvelope(audio);
-      };
-
-      const handleTimeUpdate = () => {
-        if (awaitingInitialSeekRef.current && audio.readyState >= 1) {
-          audio.currentTime = reffStart;
-          awaitingInitialSeekRef.current = false;
-        }
-        clampToReffBounds(audio);
-        applyBoundaryEnvelope(audio);
-      };
-
-      const handleSeeked = () => {
-        clampToReffBounds(audio);
-        applyBoundaryEnvelope(audio);
-      };
-
-      const handleEnded = () => {
-        audio.currentTime = reffStart;
-        if (shouldActivelyPlayRef.current) {
-          audio.play().catch(() => {});
-        }
-      };
-
-      audio.addEventListener('loadedmetadata', handleLoadedMetadata);
-      audio.addEventListener('timeupdate', handleTimeUpdate);
-      audio.addEventListener('seeked', handleSeeked);
-      audio.addEventListener('ended', handleEnded);
-
-      return () => {
-        audio.pause();
-        audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
-        audio.removeEventListener('timeupdate', handleTimeUpdate);
-        audio.removeEventListener('seeked', handleSeeked);
-        audio.removeEventListener('ended', handleEnded);
-        audioRef.current = null;
-      };
-    }, [
-      mp3Url,
-      hasMp3,
-      hasReffBounds,
-      reffStart,
-      reffEnd,
-      clampToReffBounds,
-      applyBoundaryEnvelope,
-    ]);
 
     // Pause automatically when leaving the browser tab / app; resume when returning
     useEffect(() => {
@@ -293,6 +247,8 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
         if (hidden) {
           audioRef.current?.pause();
           ambientRef.current?.pause();
+        } else if (isOpen && isPlaying) {
+          attemptPlayAudio();
         }
       };
 
@@ -303,7 +259,11 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
       };
 
       const handlePageShow = () => {
-        setIsTabHidden(document.visibilityState === 'hidden');
+        const hidden = document.visibilityState === 'hidden';
+        setIsTabHidden(hidden);
+        if (!hidden && isOpen && isPlaying) {
+          attemptPlayAudio();
+        }
       };
 
       document.addEventListener('visibilitychange', syncVisibility);
@@ -315,9 +275,9 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
         window.removeEventListener('pagehide', handlePageHide);
         window.removeEventListener('pageshow', handlePageShow);
       };
-    }, []);
+    }, [isOpen, isPlaying, attemptPlayAudio]);
 
-    // Enforce exact reff playback & tight boundary guard interval while playing
+    // Sync React play/pause state & optional reff bounds
     useEffect(() => {
       if (!shouldActivelyPlay) {
         audioRef.current?.pause();
@@ -325,68 +285,40 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
         return;
       }
 
-      if (hasMp3 && audioRef.current) {
-        const audio = audioRef.current;
+      if (hasMp3 && audioRef.current && !useAmbientFallbackRef.current) {
+        attemptPlayAudio();
 
-        const startAtReff = () => {
-          clampToReffBounds(audio);
-          applyBoundaryEnvelope(audio);
-          if (audio.paused) {
-            audio.play().catch(() => {
-              if (!ambientRef.current) {
-                ambientRef.current = createAmbientSoundtrack();
-              }
-              ambientRef.current?.setVolume(volumeRef.current);
-              ambientRef.current?.start();
-            });
-          }
-        };
-
-        let onReady: (() => void) | null = null;
-        if (audio.readyState >= 1) {
-          startAtReff();
-        } else {
-          onReady = () => {
-            if (onReady) {
-              audio.removeEventListener('loadedmetadata', onReady);
-              onReady = null;
-            }
-            if (shouldActivelyPlayRef.current) {
-              startAtReff();
-            }
-          };
-          audio.addEventListener('loadedmetadata', onReady);
-        }
-
+        if (!hasReffBounds) return;
         const guardTimer = window.setInterval(() => {
           if (!audioRef.current || audioRef.current.paused) return;
           clampToReffBounds(audioRef.current);
-          applyBoundaryEnvelope(audioRef.current);
+          applyVolume(audioRef.current);
         }, 80);
 
         return () => {
-          if (onReady) {
-            audio.removeEventListener('loadedmetadata', onReady);
-          }
           window.clearInterval(guardTimer);
         };
       } else {
-        if (!ambientRef.current) {
-          ambientRef.current = createAmbientSoundtrack();
-        }
-        ambientRef.current?.setVolume(volumeRef.current);
-        ambientRef.current?.start();
+        startAmbientFallback();
       }
-    }, [shouldActivelyPlay, hasMp3, clampToReffBounds, applyBoundaryEnvelope]);
+    }, [
+      shouldActivelyPlay,
+      hasMp3,
+      hasReffBounds,
+      attemptPlayAudio,
+      clampToReffBounds,
+      applyVolume,
+      startAmbientFallback,
+    ]);
 
     useEffect(() => {
       if (audioRef.current) {
-        applyBoundaryEnvelope(audioRef.current);
+        applyVolume(audioRef.current);
       }
       if (ambientRef.current) {
         ambientRef.current.setVolume(volume);
       }
-    }, [volume, applyBoundaryEnvelope]);
+    }, [volume, applyVolume]);
 
     useEffect(() => {
       return () => {
@@ -395,68 +327,115 @@ export const MusicPlayer = forwardRef<MusicPlayerHandle, MusicPlayerProps>(
       };
     }, []);
 
-    if (!isOpen) return null;
-
     return (
-      <div
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 flex items-center gap-1.5 rounded-[12px] bg-[#16233A]/92 backdrop-blur-md border border-[#C4A55F]/55 p-1.5 shadow-lg"
-        aria-label="Pemutar Musik Undangan"
-      >
-        {showVolume && (
-          <div className="flex items-center gap-2 pl-2.5 pr-1">
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={volume}
-              onChange={(e) => setVolume(Number(e.target.value))}
-              aria-label="Atur volume musik"
-              className="w-20 accent-[#C4A55F] cursor-pointer"
-            />
-          </div>
+      <>
+        {/* Keep DOM <audio> mounted from initial load so Chrome & Safari preload immediately */}
+        {hasMp3 && (
+          <audio
+            ref={audioRef}
+            src={mp3Url}
+            preload="auto"
+            loop={!hasReffBounds}
+            playsInline
+            onLoadedMetadata={(e) => {
+              const audio = e.currentTarget;
+              if (hasReffBounds && audio.duration > reffStart) {
+                audio.currentTime = reffStart;
+              }
+              applyVolume(audio);
+            }}
+            onTimeUpdate={(e) => {
+              if (!hasReffBounds) return;
+              clampToReffBounds(e.currentTarget);
+              applyVolume(e.currentTarget);
+            }}
+            onEnded={(e) => {
+              const audio = e.currentTarget;
+              audio.currentTime = hasReffBounds ? reffStart : 0;
+              if (shouldActivelyPlayRef.current) {
+                audio.play().catch(() => {});
+              }
+            }}
+            onError={() => {
+              if (shouldActivelyPlayRef.current) {
+                startAmbientFallback();
+              }
+            }}
+          />
         )}
 
-        <button
-          type="button"
-          onClick={() => setShowVolume((prev) => !prev)}
-          className="min-w-[40px] min-h-[40px] rounded-[8px] flex items-center justify-center text-[#D9C38C] hover:text-[#FFFFFF] transition-colors cursor-pointer"
-          aria-label={showVolume ? 'Sembunyikan pengatur volume' : 'Atur volume'}
-          title="Volume"
-        >
-          {volume === 0 ? (
-            <VolumeX className="w-4 h-4" />
-          ) : (
-            <Volume2 className="w-4 h-4" />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={onTogglePlay}
-          className="relative min-w-[44px] min-h-[44px] rounded-[8px] flex items-center justify-center bg-[#1E2D42] border border-[#C4A55F]/50 text-[#F6F3EC] hover:bg-[#C4A55F] hover:text-[#16233A] transition-colors cursor-pointer"
-          aria-label={isPlaying ? 'Jeda musik' : 'Putar musik'}
-          title={isPlaying ? 'Jeda musik' : 'Putar musik'}
-        >
-          <Disc3
-            className={`w-5 h-5 ${shouldActivelyPlay ? 'animate-gentle-spin' : ''}`}
-            aria-hidden="true"
-          />
-          <span className="sr-only">
-            {shouldActivelyPlay ? 'Musik sedang diputar' : 'Musik dijeda'}
-          </span>
-          <span
-            className="absolute -bottom-0.5 -right-0.5 rounded-[4px] bg-[#16233A] border border-[#C4A55F]/60 p-0.5 text-[#D9C38C]"
-            aria-hidden="true"
+        {isOpen && (
+          <div
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40 flex items-center gap-1.5 rounded-[12px] bg-[#16233A]/92 backdrop-blur-md border border-[#C4A55F]/55 p-1.5 shadow-lg"
+            aria-label="Pemutar Musik Undangan"
           >
-            {isPlaying ? (
-              <Pause className="w-2.5 h-2.5" />
-            ) : (
-              <Play className="w-2.5 h-2.5" />
+            {showVolume && (
+              <div className="flex items-center gap-2 pl-2.5 pr-1">
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.05}
+                  value={volume}
+                  onChange={(e) => setVolume(Number(e.target.value))}
+                  aria-label="Atur volume musik"
+                  className="w-20 accent-[#C4A55F] cursor-pointer"
+                />
+              </div>
             )}
-          </span>
-        </button>
-      </div>
+
+            <button
+              type="button"
+              onClick={() => setShowVolume((prev) => !prev)}
+              className="min-w-[40px] min-h-[40px] rounded-[8px] flex items-center justify-center text-[#D9C38C] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+              aria-label={
+                showVolume ? 'Sembunyikan pengatur volume' : 'Atur volume'
+              }
+              title="Volume"
+            >
+              {volume === 0 ? (
+                <VolumeX className="w-4 h-4" />
+              ) : (
+                <Volume2 className="w-4 h-4" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                if (!isPlaying) {
+                  useAmbientFallbackRef.current = false;
+                  attemptPlayAudio();
+                }
+                onTogglePlay();
+              }}
+              className="relative min-w-[44px] min-h-[44px] rounded-[8px] flex items-center justify-center bg-[#1E2D42] border border-[#C4A55F]/50 text-[#F6F3EC] hover:bg-[#C4A55F] hover:text-[#16233A] transition-colors cursor-pointer"
+              aria-label={isPlaying ? 'Jeda musik' : 'Putar musik'}
+              title={isPlaying ? 'Jeda musik' : 'Putar musik'}
+            >
+              <Disc3
+                className={`w-5 h-5 ${
+                  shouldActivelyPlay ? 'animate-gentle-spin' : ''
+                }`}
+                aria-hidden="true"
+              />
+              <span className="sr-only">
+                {shouldActivelyPlay ? 'Musik sedang diputar' : 'Musik dijeda'}
+              </span>
+              <span
+                className="absolute -bottom-0.5 -right-0.5 rounded-[4px] bg-[#16233A] border border-[#C4A55F]/60 p-0.5 text-[#D9C38C]"
+                aria-hidden="true"
+              >
+                {isPlaying ? (
+                  <Pause className="w-2.5 h-2.5" />
+                ) : (
+                  <Play className="w-2.5 h-2.5" />
+                )}
+              </span>
+            </button>
+          </div>
+        )}
+      </>
     );
   }
 );
