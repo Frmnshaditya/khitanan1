@@ -1,0 +1,6 @@
+{
+  "name": "Walimatul Khitan — Mihrab",
+  "description": "Undangan digital Walimatul Khitan bergaya Islami klasik Mihrab dengan nuansa emerald green, ivory, dan gold.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

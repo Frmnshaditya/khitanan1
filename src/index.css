@@ -1,0 +1,376 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Marcellus", Georgia, serif;
+  --font-sans: "Nunito", system-ui, -apple-system, sans-serif;
+  --font-script: "Great Vibes", cursive;
+  --font-arabic: "Amiri", "Noto Naskh Arabic", serif;
+
+  --color-navy-night: #1E2D42;
+  --color-navy-deep: #16233A;
+  --color-navy-slate: #29435E;
+  --color-navy-muted: #4A6270;
+  --color-brass-ink: #6B5A2E;
+  --color-brass-classic: #9A7637;
+  --color-brass-soft: #C4A55F;
+  --color-brass-light: #D9C38C;
+  --color-paper-warm: #F6F3EC;
+  --color-paper-cream: #FEFBF4;
+  --color-paper-mist: #EFF1F1;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #F6F3EC;
+    color: #1E2D42;
+    overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  body {
+    overflow-x: clip;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    display: none;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+}
+
+.font-arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  line-height: 2;
+}
+
+/* Exact Mihrab Cahaya multi-lobed scalloped Moorish arch clip-path */
+.mihrab-scallop-clip {
+  clip-path: polygon(
+    49.91% 3.75%, 51.80% 5.00%, 54.08% 6.25%, 56.74% 7.50%,
+    59.77% 8.75%, 62.62% 10.00%, 65.28% 11.25%, 67.55% 12.50%,
+    69.07% 13.75%, 70.40% 15.00%, 71.35% 16.25%, 71.92% 17.50%,
+    72.11% 18.75%, 75.52% 20.00%, 78.94% 21.25%, 80.65% 22.50%,
+    81.97% 23.75%, 83.11% 25.00%, 84.63% 26.25%, 87.86% 27.50%,
+    89.56% 28.75%, 90.13% 30.00%, 90.32% 31.25%, 90.51% 95.62%,
+    9.30% 95.62%, 9.30% 31.25%, 9.68% 30.00%, 10.44% 28.75%,
+    11.95% 27.50%, 15.18% 26.25%, 16.70% 25.00%, 17.84% 23.75%,
+    19.17% 22.50%, 20.87% 21.25%, 24.29% 20.00%, 27.70% 18.75%,
+    27.89% 17.50%, 28.46% 16.25%, 29.41% 15.00%, 30.74% 13.75%,
+    32.45% 12.50%, 34.54% 11.25%, 37.19% 10.00%, 40.23% 8.75%,
+    43.26% 7.50%, 45.92% 6.25%, 48.20% 5.00%
+  );
+}
+
+.arch-frame {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+}
+
+.arch-frame-top {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+/* Subtle brass geometric lattice for deep midnight navy bands */
+.islamic-pattern-brass {
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23C4A55F' stroke-width='0.7' stroke-opacity='0.14'%3E%3Cpath d='M40 8 L48 32 L72 40 L48 48 L40 72 L32 48 L8 40 L32 32 Z'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+/* Subtle slate/navy geometric lattice for warm alabaster paper */
+.islamic-pattern-paper {
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%235B7480' stroke-width='0.65' stroke-opacity='0.09'%3E%3Cpath d='M40 8 L48 32 L72 40 L48 48 L40 72 L32 48 L8 40 L32 32 Z'/%3E%3Crect x='22' y='22' width='36' height='36' transform='rotate(45 40 40)'/%3E%3Ccircle cx='40' cy='40' r='10'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 80px 80px;
+}
+
+/* Parents label ::first-line pattern from Mihrab Cahaya */
+.mc-parents {
+  white-space: pre-line;
+}
+.mc-parents::first-line {
+  font-family: var(--font-sans);
+  font-size: 0.68em;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #4A6270;
+}
+
+/* Exact Mihrab Khitan entrance & ambient scene keyframes */
+@keyframes inv-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mck-sway {
+  from {
+    transform: rotate(-1.2deg);
+  }
+  to {
+    transform: rotate(1.2deg);
+  }
+}
+
+@keyframes mck-hang {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes mck-drift {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(16px, -8px);
+  }
+}
+
+@keyframes mck-driftl {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(-15px, -8px);
+  }
+}
+
+@keyframes mck-breathe {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0.9;
+  }
+}
+
+@keyframes mc-moon {
+  0% {
+    transform: translateY(4px) rotate(-1.5deg);
+  }
+  100% {
+    transform: translateY(-5px) rotate(1.5deg);
+  }
+}
+
+@keyframes mc-light {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes mcp-open-bloom {
+  0% {
+    animation-timing-function: cubic-bezier(0.36, 0.02, 0.3, 1);
+    transform: scale(0.62) rotate(-6deg);
+  }
+  70% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.42, 1);
+    transform: scale(1.035) rotate(1.2deg);
+  }
+  88% {
+    animation-timing-function: cubic-bezier(0.4, 0, 0.45, 1);
+    transform: scale(0.994) rotate(-0.4deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes mcp-open-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mcp-open-wide {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.12);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mcp-open-set {
+  0% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.09);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes mcp-open-frame {
+  0% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gentle-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes brass-sheen {
+  0% {
+    opacity: 0;
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  35% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.inv-enter {
+  animation: inv-settle 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.inv-delay-1 { animation-delay: 0.08s; }
+.inv-delay-2 { animation-delay: 0.16s; }
+.inv-delay-3 { animation-delay: 0.24s; }
+.inv-delay-4 { animation-delay: 0.32s; }
+.inv-delay-5 { animation-delay: 0.4s; }
+.inv-delay-6 { animation-delay: 0.48s; }
+
+.mc-open-bloom {
+  animation: mcp-open-bloom 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.mc-open-rise-1 {
+  animation: mcp-open-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+.mc-open-wide {
+  animation: mcp-open-wide 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+.mc-open-rise-2 {
+  animation: mcp-open-rise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+.mc-open-set {
+  animation: mcp-open-set 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+.mc-open-frame {
+  animation: mcp-open-frame 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.mck-hang {
+  transform-origin: 50% 0%;
+  will-change: transform;
+  animation: mck-hang 12s ease-in-out infinite alternate;
+}
+.mck-sway {
+  will-change: transform;
+  animation: mck-sway 14s ease-in-out infinite alternate;
+}
+.mck-drift {
+  will-change: transform;
+  animation: mck-drift 28s ease-in-out infinite alternate;
+}
+.mck-driftl {
+  will-change: transform;
+  animation: mck-driftl 26s ease-in-out infinite alternate;
+}
+.mck-breathe {
+  will-change: opacity;
+  animation: mck-breathe 13s ease-in-out infinite alternate;
+}
+.mc-moon {
+  will-change: transform;
+  animation: mc-moon 11s ease-in-out infinite alternate;
+}
+.mc-light {
+  will-change: opacity;
+  animation: mc-light 7s ease-in-out infinite alternate;
+}
+.animate-gentle-spin {
+  will-change: transform;
+  animation: gentle-spin 14s linear infinite;
+}
+.animate-card-sheen {
+  animation: brass-sheen 1.4s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-enter,
+  .mc-open-bloom,
+  .mc-open-rise-1,
+  .mc-open-wide,
+  .mc-open-rise-2,
+  .mc-open-set,
+  .mc-open-frame,
+  .mck-hang,
+  .mck-sway,
+  .mck-drift,
+  .mck-driftl,
+  .mck-breathe,
+  .mc-moon,
+  .mc-light,
+  .animate-gentle-spin,
+  .animate-card-sheen {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.wishes-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.wishes-scroll::-webkit-scrollbar-track {
+  background: rgba(91, 116, 128, 0.08);
+}
+.wishes-scroll::-webkit-scrollbar-thumb {
+  background: rgba(154, 118, 55, 0.45);
+  border-radius: 9999px;
+}
