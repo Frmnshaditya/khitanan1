@@ -149,7 +149,7 @@ export function Gallery() {
             onClick={closeLightbox}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="fixed inset-0 z-50 bg-[#16233A]/95 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-50 bg-[#16233A]/95 backdrop-blur-sm overscroll-contain flex items-center justify-center p-4 sm:p-8"
             role="dialog"
             aria-modal="true"
             aria-label="Pratinjau Foto Galeri"
@@ -157,7 +157,7 @@ export function Gallery() {
             <button
               type="button"
               onClick={closeLightbox}
-              className="absolute top-4 right-4 z-20 min-w-[44px] min-h-[44px] rounded-[10px] flex items-center justify-center border border-[#C4A55F]/50 text-[#F6F3EC] bg-[#1E2D42]/85 hover:bg-[#C4A55F] hover:text-[#16233A] transition-colors cursor-pointer"
+              className="absolute top-[max(1rem,env(safe-area-inset-top))] right-[max(1rem,env(safe-area-inset-right))] z-20 min-w-[44px] min-h-[44px] rounded-[10px] flex items-center justify-center border border-[#C4A55F]/50 text-[#F6F3EC] bg-[#1E2D42]/85 hover:bg-[#C4A55F] hover:text-[#16233A] transition-colors cursor-pointer"
               aria-label="Tutup galeri"
             >
               <X className="w-5 h-5" />

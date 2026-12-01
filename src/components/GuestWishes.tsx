@@ -102,7 +102,7 @@ export function GuestWishes({
                   if (errorText) setErrorText(null);
                 }}
                 placeholder="Nama Anda"
-                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-sm text-[#1E2D42] placeholder:text-[#8898A2]"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-base sm:text-sm text-[#1E2D42] placeholder:text-[#8898A2]"
                 required
               />
             </div>
@@ -123,7 +123,7 @@ export function GuestWishes({
                   if (errorText) setErrorText(null);
                 }}
                 placeholder="Tuliskan doa terbaik untuk Muhammad Al-Fatih..."
-                className="w-full px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-sm text-[#1E2D42] placeholder:text-[#8898A2] resize-y"
+                className="w-full px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-base sm:text-sm text-[#1E2D42] placeholder:text-[#8898A2] resize-y"
                 required
               />
             </div>

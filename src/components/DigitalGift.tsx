@@ -84,7 +84,11 @@ export function DigitalGift() {
 
   const handleCopy = async (id: string, value: string) => {
     try {
-      await navigator.clipboard.writeText(value);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        throw new Error('Clipboard fallback');
+      }
       setCopiedId(id);
       setTimeout(() => {
         setCopiedId((prev) => (prev === id ? null : prev));
@@ -92,11 +96,21 @@ export function DigitalGift() {
     } catch {
       const textarea = document.createElement('textarea');
       textarea.value = value;
+      textarea.readOnly = true;
       textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
       textarea.style.opacity = '0';
+      textarea.style.fontSize = '16px';
       document.body.appendChild(textarea);
+      textarea.focus();
       textarea.select();
-      document.execCommand('copy');
+      textarea.setSelectionRange(0, value.length);
+      try {
+        document.execCommand('copy');
+      } catch {
+        // Ignore if copy is blocked by browser sandbox
+      }
       document.body.removeChild(textarea);
       setCopiedId(id);
       setTimeout(() => {

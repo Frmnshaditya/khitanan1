@@ -105,7 +105,7 @@ export function RSVP({ defaultGuestName, onRsvpSubmitted }: RSVPProps) {
                 if (errorText) setErrorText(null);
               }}
               placeholder="Contoh: Bapak Ahmad Fauzi"
-              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-sm text-[#1E2D42] placeholder:text-[#8898A2]"
+              className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-base sm:text-sm text-[#1E2D42] placeholder:text-[#8898A2]"
               required
             />
           </motion.div>
@@ -159,7 +159,7 @@ export function RSVP({ defaultGuestName, onRsvpSubmitted }: RSVPProps) {
                 value={guestsCount}
                 onChange={(e) => setGuestsCount(e.target.value)}
                 disabled={attendance === 'tidak_hadir'}
-                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-sm text-[#1E2D42] disabled:opacity-50"
+                className="w-full min-h-[44px] px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-base sm:text-sm text-[#1E2D42] disabled:opacity-50"
               >
                 <option value="1">1 Orang</option>
                 <option value="2">2 Orang</option>
@@ -188,7 +188,7 @@ export function RSVP({ defaultGuestName, onRsvpSubmitted }: RSVPProps) {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Tuliskan pesan singkat atau konfirmasi waktu kedatangan..."
-              className="w-full px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-sm text-[#1E2D42] placeholder:text-[#8898A2] resize-y"
+              className="w-full px-3.5 py-2.5 rounded-[10px] bg-[#FFFFFF] border border-[#5B7480]/30 focus:border-[#1E2D42] focus:outline-none text-base sm:text-sm text-[#1E2D42] placeholder:text-[#8898A2] resize-y"
             />
           </motion.div>
 

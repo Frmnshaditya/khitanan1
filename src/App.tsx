@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { Cover } from './components/Cover';
 import { Hero } from './components/Hero';
@@ -16,7 +16,7 @@ import { RSVP } from './components/RSVP';
 import { GuestWishes } from './components/GuestWishes';
 import { DigitalGift } from './components/DigitalGift';
 import { Closing } from './components/Closing';
-import { MusicPlayer } from './components/MusicPlayer';
+import { MusicPlayer, MusicPlayerHandle } from './components/MusicPlayer';
 import { GuestWishItem } from './data/invitation';
 
 const WISHES_STORAGE_KEY = 'mihrab_khitan_wishes_v1';
@@ -46,6 +46,7 @@ function loadStoredWishes(): GuestWishItem[] {
 
 export default function App() {
   const guestName = useMemo(() => getGuestNameFromUrl(), []);
+  const musicPlayerRef = useRef<MusicPlayerHandle | null>(null);
   const [isOpened, setIsOpened] = useState(false);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [wishes, setWishes] = useState<GuestWishItem[]>(() => loadStoredWishes());
@@ -59,9 +60,10 @@ export default function App() {
   }, [wishes]);
 
   const handleOpenInvitation = () => {
+    musicPlayerRef.current?.startFromGesture();
     setIsOpened(true);
     setIsMusicPlaying(true);
-    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   };
 
   const handleAddWish = (
@@ -129,6 +131,7 @@ export default function App() {
         </AnimatePresence>
 
         <MusicPlayer
+          ref={musicPlayerRef}
           isOpen={isOpened}
           isPlaying={isMusicPlaying}
           onTogglePlay={() => setIsMusicPlaying((prev) => !prev)}
